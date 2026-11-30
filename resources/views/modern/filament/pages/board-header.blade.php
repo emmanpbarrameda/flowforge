@@ -38,13 +38,13 @@
     {{-- Title row: heading + filter + search + actions --}}
     <div class="ff-header-row">
         <div class="ff-header-title">
-            {{ FilamentView::renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_BEFORE, scopes: $this->getRenderHookScopes()) }}
+            {{ FilamentView::renderHook('panels::page.header.heading.before', scopes: $this->getRenderHookScopes()) }}
 
             <h1 class="fi-header-heading">
                 {{ $heading }}
             </h1>
 
-            {{ FilamentView::renderHook(PanelsRenderHook::PAGE_HEADER_HEADING_AFTER, scopes: $this->getRenderHookScopes()) }}
+            {{ FilamentView::renderHook('panels::page.header.heading.after', scopes: $this->getRenderHookScopes()) }}
 
             @if (filled($subheading))
                 <p class="ff-header-subheading">
