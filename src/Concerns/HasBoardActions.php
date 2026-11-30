@@ -28,6 +28,8 @@ trait HasBoardActions
      */
     protected array $columnActions = [];
 
+    protected ?Action $createCardAction = null;
+
     protected ?string $cardAction = null;
 
     protected array $registeredCardActions = [];
@@ -72,6 +74,18 @@ trait HasBoardActions
         return $this;
     }
 
+    public function createCardAction(Action | Closure | null $action): static
+    {
+        $this->createCardAction = $this->evaluate($action);
+
+        return $this;
+    }
+
+    public function getCreateCardAction(): ?Action
+    {
+        return $this->createCardAction;
+    }
+
     /**
      * Alias for recordActions (API compatibility).
      */
@@ -110,6 +124,63 @@ trait HasBoardActions
     public function getCardAction(): ?string
     {
         return $this->cardAction;
+    }
+
+    /**
+     * Find the configured card action among already-processed record actions.
+     *
+     * The record actions are passed in rather than rebuilt so the returned action
+     * keeps the record binding applied by getBoardRecordActions(), which is what
+     * makes per-record closures such as ->url(fn ($record) => ...) resolvable.
+     *
+     * @param  array<Action|ActionGroup>  $recordActions
+     */
+    public function resolveCardAction(array $recordActions): ?Action
+    {
+        $name = $this->getCardAction();
+
+        if (blank($name)) {
+            return null;
+        }
+
+        foreach ($recordActions as $action) {
+            if ($action instanceof ActionGroup) {
+                foreach ($action->getFlatActions() as $flatAction) {
+                    if ($flatAction->getName() === $name) {
+                        return $flatAction;
+                    }
+                }
+
+                continue;
+            }
+
+            if ($action->getName() === $name) {
+                return $action;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<Action|ActionGroup>  $recordActions
+     * @return array{url: ?string, openInNewTab: bool, action: ?string}
+     */
+    public function getCardLink(array $recordActions): array
+    {
+        $cardAction = $this->resolveCardAction($recordActions);
+
+        if ($cardAction?->isHidden()) {
+            return ['url' => null, 'openInNewTab' => false, 'action' => null];
+        }
+
+        $url = $cardAction?->shouldPostToUrl() ? null : $cardAction?->getUrl();
+
+        return [
+            'url' => filled($url) ? $url : null,
+            'openInNewTab' => (bool) $cardAction?->shouldOpenUrlInNewTab(),
+            'action' => filled($url) ? null : $this->getCardAction(),
+        ];
     }
 
     /**

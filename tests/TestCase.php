@@ -11,6 +11,7 @@ use Filament\FilamentServiceProvider;
 use Filament\Forms\FormsServiceProvider;
 use Filament\Infolists\InfolistsServiceProvider;
 use Filament\Notifications\NotificationsServiceProvider;
+use Filament\Schemas\SchemasServiceProvider;
 use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
@@ -20,7 +21,10 @@ use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Relaticle\Flowforge\FlowforgeServiceProvider;
+use Relaticle\Flowforge\Tests\Fixtures\Modern\ModernPanelProvider;
 use Relaticle\Flowforge\Tests\Fixtures\TestPanelProvider;
+
+use function Orchestra\Testbench\load_migration_paths;
 
 class TestCase extends Orchestra
 {
@@ -48,11 +52,13 @@ class TestCase extends Orchestra
             InfolistsServiceProvider::class,
             LivewireServiceProvider::class,
             NotificationsServiceProvider::class,
+            SchemasServiceProvider::class,
             SupportServiceProvider::class,
             TablesServiceProvider::class,
             WidgetsServiceProvider::class,
             FlowforgeServiceProvider::class,
             TestPanelProvider::class,
+            ModernPanelProvider::class,
         ];
 
         sort($providers);
@@ -63,11 +69,25 @@ class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         config()->set('database.default', 'testing');
-        config()->set('database.connections.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-        ]);
+        config()->set('database.connections.testing', match (env('FLOWFORGE_TEST_DB')) {
+            'pgsql' => [
+                'driver' => 'pgsql',
+                'host' => env('DB_HOST', '127.0.0.1'),
+                'port' => env('DB_PORT', '5432'),
+                'database' => env('DB_DATABASE', 'flowforge_testing'),
+                'username' => env('DB_USERNAME', 'postgres'),
+                'password' => env('DB_PASSWORD', ''),
+                'charset' => 'utf8',
+                'prefix' => '',
+                'search_path' => 'public',
+                'sslmode' => 'prefer',
+            ],
+            default => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+                'prefix' => '',
+            ],
+        });
 
         // Set up app key for session encryption
         config()->set('app.key', 'base64:' . base64_encode(random_bytes(32)));
@@ -88,6 +108,6 @@ class TestCase extends Orchestra
 
     protected function defineDatabaseMigrations(): void
     {
-        $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
+        load_migration_paths($this->app, __DIR__ . '/database/migrations');
     }
 }
