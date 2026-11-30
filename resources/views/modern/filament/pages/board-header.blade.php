@@ -17,7 +17,7 @@
     $filtersForm = $this->getTableFiltersForm();
     $filtersFormWidth = $table->getFiltersFormWidth();
     $filtersFormMaxHeight = $table->getFiltersFormMaxHeight();
-    $filtersResetAction = $table->getFiltersResetAction();
+    $filtersResetAction = method_exists($table, 'getFiltersResetAction') ? $table->getFiltersResetAction() : null;
     $filtersResetActionPosition = $table->getFiltersResetActionPosition();
     $activeFiltersCount = $table->getActiveFiltersCount();
 

@@ -82,6 +82,6 @@ trait HasBoardFilters
 
     public function getFiltersResetActionModifier(): ?Closure
     {
-        return $this->modifyFiltersResetActionUsing;
+        return $this->modifyFiltersResetActionUsing ?? null;
     }
 }

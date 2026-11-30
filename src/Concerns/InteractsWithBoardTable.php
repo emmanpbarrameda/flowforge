@@ -48,7 +48,7 @@ trait InteractsWithBoardTable
             $table->filtersApplyAction($applyModifier);
         }
 
-        if ($resetModifier = $board->getFiltersResetActionModifier()) {
+        if (method_exists($table, 'filtersResetAction') && ($resetModifier = $board->getFiltersResetActionModifier())) {
             $table->filtersResetAction($resetModifier);
         }
 
